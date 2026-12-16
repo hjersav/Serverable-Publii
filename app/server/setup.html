@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create the first account - Publii</title>
+  <link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Create the first account</h1>
+    <p class="subtitle">This account manages the shared workspace. Add teammates later from the server command line.</p>
+
+    <form id="setupForm">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required minlength="2" maxlength="64" pattern="[A-Za-z0-9._\-]{2,64}" autofocus>
+      <p class="hint" id="usernameHint">Letters, digits, dots, underscores and dashes. 2 to 64 characters.</p>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8">
+      <p class="hint">At least 8 characters.</p>
+
+      <label class="show-passwords" for="showPasswords">
+        <input id="showPasswords" type="checkbox">
+        <span>Show passwords</span>
+      </label>
+
+      <button id="submit" type="submit">Create account</button>
+      <p class="message error" id="error" role="alert" aria-live="assertive"></p>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById('setupForm');
+      const submit = document.getElementById('submit');
+      const error = document.getElementById('error');
+      const password = document.getElementById('password');
+      const confirm = document.getElementById('confirm');
+      const show = document.getElementById('showPasswords');
+
+      show.addEventListener('change', function () {
+        const type = show.checked ? 'text' : 'password';
+        password.type = type;
+        confirm.type = type;
+      });
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        error.textContent = '';
+
+        if (password.value !== confirm.value) {
+          error.textContent = 'Passwords do not match.';
+          confirm.focus();
+          return;
+        }
+
+        submit.disabled = true;
+        submit.textContent = 'Creating account…';
+
+        try {
+          const response = await fetch('/setup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+              username: document.getElementById('username').value,
+              password: password.value
+            })
+          });
+          const result = await response.json();
+
+          if (response.ok) {
+            window.location.href = result.redirect || '/';
+            return;
+          }
+
+          error.textContent = result.error || 'Could not create the account.';
+        } catch (exception) {
+          error.textContent = 'Cannot reach the server.';
+        } finally {
+          submit.disabled = false;
+          submit.textContent = 'Create account';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

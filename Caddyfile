@@ -1,0 +1,5 @@
+cms.example.com {
+    reverse_proxy publii:8080 {
+        flush_interval -1
+    }
+}

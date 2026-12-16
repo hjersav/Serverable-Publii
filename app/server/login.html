@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in - Publii</title>
+  <link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Publii</h1>
+    <p class="subtitle">Sign in to your team workspace</p>
+
+    <form id="loginForm">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+      <button id="submit" type="submit">Sign in</button>
+      <p class="message error" id="error" role="alert" aria-live="assertive"></p>
+    </form>
+  </main>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const button = document.getElementById('submit');
+      const error = document.getElementById('error');
+      button.disabled = true;
+      error.textContent = '';
+
+      try {
+        const response = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value
+          })
+        });
+        const result = await response.json();
+
+        if (response.ok) { window.location.href = result.redirect || '/'; }
+        else { error.textContent = result.error || 'Sign in failed'; }
+      } catch (exception) {
+        error.textContent = 'Cannot reach the server';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

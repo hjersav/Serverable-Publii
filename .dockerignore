@@ -1,0 +1,12 @@
+.git
+.gitignore
+node_modules
+app/node_modules
+data
+*.log
+app/dist/build.js
+app/dist/web-shim.js
+app/dist/*.bundle.js
+app/dist/css
+app/dist/assets
+docs
